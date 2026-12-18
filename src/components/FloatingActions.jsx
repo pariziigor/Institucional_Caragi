@@ -24,7 +24,7 @@ export default function FloatingActions() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Falar com a Caragi pelo WhatsApp (abre em nova aba)"
-        className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white  transition duration-200 hover:scale-105 hover:bg-primary"
+        className="flex h-14 w-14 items-center justify-center rounded-full border border-white/30 bg-primary text-white  transition duration-200 hover:scale-105 hover:bg-secondary"
       >
         <MessageCircle size={28} aria-hidden="true" />
       </a>

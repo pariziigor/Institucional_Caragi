@@ -1,4 +1,6 @@
-// Conteúdo da página. Tom de voz do Brandbook: direto, o dado concreto é o argumento.
+import { media } from '../lib/helpers';
+
+// Conteúdo da página. Tom de voz: direto, o dado concreto é o argumento.
 
 export const navItems = [
   { id: 'galpoes', label: 'Galpões' },
@@ -8,16 +10,25 @@ export const navItems = [
   { id: 'contato', label: 'Contato' },
 ];
 
-export const heroFacts = [
-  { label: 'Galpões para locação', value: '2' },
-  { label: 'Área de cada galpão', value: '1.500 m²' },
-  { label: 'Terrenos Built to Suit', value: '16' },
-  { label: 'Localização', value: 'Parque tecnológico' },
-];
+export const photos = {
+  fachada1: media('fachada-01.jpg'),
+  fachada2: media('fachada-02.jpg'),
+  fachada3: media('fachada-03.jpg'),
+  entrada: media('entrada-docas.jpg'),
+  letreiro1: media('letreiro-01.jpg'),
+  letreiro2: media('letreiro-02.jpg'),
+  letreiro3: media('letreiro-03.jpg'),
+  intEntrada: media('interior-entrada.jpg'),
+  intParede: media('interior-parede.jpg'),
+  intLajes: media('interior-lajes.jpg'),
+  intVao: media('interior-vao.jpg'),
+};
+
+export const video = { src: media('video-empreendimento.mp4'), poster: media('video-poster.jpg') };
 
 export const galpoes = [
-  { name: 'Galpão 01', status: 'Disponível para locação' },
-  { name: 'Galpão 02', status: 'Disponível para locação' },
+  { name: 'Galpão 01', status: 'Disponível para locação', image: photos.fachada2, alt: 'Fachada do galpão em concreto com portão metálico escuro' },
+  { name: 'Galpão 02', status: 'Disponível para locação', image: photos.intVao, alt: 'Interior do galpão com estrutura de concreto e lajes de escritório' },
 ];
 
 export const galpaoData = [
@@ -58,14 +69,15 @@ export const diferenciais = [
   { icon: 'maximize', title: 'Possibilidade de expansão', text: 'Espaço para crescer junto com o negócio.' },
 ];
 
-// Para usar uma foto real, informe `src` (ex.: '/fotos/galpao-fachada.jpg') e `alt`.
 export const gallery = [
-  { title: 'Fachada dos galpões', src: null, alt: '' },
-  { title: 'Área produtiva', src: null, alt: '' },
-  { title: 'Escritórios nas lajes', src: null, alt: '' },
-  { title: 'Doca e elevador', src: null, alt: '' },
-  { title: 'Infraestrutura do parque', src: null, alt: '' },
-  { title: 'Terrenos Built to Suit', src: null, alt: '' },
+  { title: 'Fachada dos galpões', src: photos.fachada1, alt: 'Fachada dos galpões em concreto aparente sob céu azul' },
+  { title: 'Estrutura interna', src: photos.intVao, alt: 'Vista interna do galpão com estrutura de concreto e cobertura' },
+  { title: 'Identificação Caragi', src: photos.letreiro2, alt: 'Fachada com a identificação Caragi Empreendimentos' },
+  { title: 'Acesso e docas', src: photos.entrada, alt: 'Acesso de cargas com portão metálico e rampa' },
+  { title: 'Área produtiva', src: photos.intParede, alt: 'Parede de concreto e janelas altas na área produtiva' },
+  { title: 'Lajes de escritórios', src: photos.intLajes, alt: 'Duas lajes de escritórios sobre o térreo do galpão' },
+  { title: 'Entrada do galpão', src: photos.intEntrada, alt: 'Entrada do galpão vista por dentro, com estrutura em pórtico' },
+  { title: 'Vista lateral', src: photos.fachada3, alt: 'Vista lateral dos galpões com ruas internas do parque' },
 ];
 
 export const interests = [

@@ -35,7 +35,7 @@ export default function Footer() {
       </div>
 
       {/* Rodapé com fio vermelho (Brandbook 4.3) */}
-      <div className="border-t border-accent py-6 text-sm">
+      <div className="border-t border-sand/15 py-6 text-sm">
         <div className="container-page flex flex-col gap-2 md:flex-row md:justify-between">
           <p>© {new Date().getFullYear()} {siteConfig.legalName} Todos os direitos reservados.</p>
           <p>CNPJ {siteConfig.cnpj}</p>

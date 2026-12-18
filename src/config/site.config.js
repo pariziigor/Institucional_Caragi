@@ -40,15 +40,15 @@ const siteConfig = {
 
   // ---------- Cores do Brandbook (viram variáveis CSS e tokens do Tailwind) ----------
   colors: {
-    primary: '#4A1D22', // Vinho
-    secondary: '#6E2129', // Vinho médio
-    accent: '#B10304', // Vermelho Caragi
-    'accent-light': '#D9A98A', // Cobre
-    sand: '#F1EBE3', // Areia
-    paper: '#E2D7C9', // Areia escura
-    ink: '#221A1B', // Grafite
-    muted: '#5B4B4D', // texto secundário (AA sobre areia)
-    dark: '#2E1215', // Vinho profundo
+    primary: '#4A1D22', // Bordô
+    secondary: '#5C242A', // Bordô médio
+    accent: '#6E2129', // Bordô de destaque (sem vermelho)
+    'accent-light': '#D9D0C5', // Areia clara para fundos escuros
+    sand: '#F6F4F1', // Fundo claro neutro
+    paper: '#E8E4DE', // Cinza quente
+    ink: '#1F1A1B', // Grafite
+    muted: '#5E5658', // texto secundário (AA sobre areia)
+    dark: '#2A1013', // Bordô profundo
   },
 
   // ---------- Mensagens do WhatsApp ----------

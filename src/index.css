@@ -5,13 +5,13 @@
 /* Valores padrão das cores (Brandbook Caragi). São sobrescritos em runtime a partir de site.config.js (ver main.jsx). */
 :root {
   --c-primary: 74 29 34;
-  --c-secondary: 110 33 41;
-  --c-accent: 177 3 4;
-  --c-accent-light: 217 169 138;
-  --c-sand: 241 235 227;
-  --c-paper: 226 215 201;
-  --c-ink: 34 26 27;
-  --c-muted: 91 75 77;
+  --c-secondary: 92 36 42;
+  --c-accent: 110 33 41;
+  --c-accent-light: 217 208 197;
+  --c-sand: 246 244 241;
+  --c-paper: 232 228 222;
+  --c-ink: 31 26 27;
+  --c-muted: 94 86 88;
   --c-dark: 46 18 21;
 }
 
@@ -25,7 +25,7 @@
   }
   /* Títulos: Cormorant Garamond SemiBold, sempre em caixa normal */
   h1, h2, h3, h4 {
-    @apply font-display font-semibold text-primary;
+    @apply font-display font-bold text-primary;
   }
   :focus-visible {
     @apply outline outline-2 outline-offset-2 outline-accent;
@@ -48,7 +48,7 @@
     @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
   }
   .section {
-    @apply py-20 md:py-28;
+    @apply py-20 md:py-32;
   }
   .on-dark {
     @apply bg-primary text-sand/85;
@@ -58,14 +58,14 @@
   }
   /* Chamada: Manrope Bold, caixa alta, espaçamento 18% */
   .eyebrow {
-    @apply mb-4 inline-block text-xs font-bold uppercase tracking-[0.18em] text-accent;
+    @apply mb-5 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-accent before:h-px before:w-8 before:bg-current;
   }
   .on-dark .eyebrow {
     @apply text-accent-light;
   }
   /* Faixa de status: vermelho com texto branco */
   .status-tag {
-    @apply inline-block bg-accent px-3 py-1.5 text-xs font-extrabold uppercase tracking-[0.12em] text-white;
+    @apply inline-block bg-primary px-3 py-1.5 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-white;
   }
   .field {
     @apply w-full border border-primary/30 bg-white px-4 py-3 text-ink placeholder:text-muted/70 transition duration-200 focus:border-accent;

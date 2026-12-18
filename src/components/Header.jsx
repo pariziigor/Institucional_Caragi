@@ -73,7 +73,7 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <Button href={whatsappLink()} className="hidden !px-5 !py-3 text-xs lg:inline-flex">
+          <Button href={whatsappLink()} variant="light" className="hidden !px-5 !py-3 text-xs lg:inline-flex">
             <MessageCircle size={16} aria-hidden="true" /> WhatsApp
           </Button>
           <button
@@ -113,7 +113,7 @@ export default function Header() {
               {item.label}
             </a>
           ))}
-          <Button href={whatsappLink(siteConfig.whatsappMessages.default)} tabIndex={open ? 0 : -1} className="mt-8">
+          <Button href={whatsappLink(siteConfig.whatsappMessages.default)} variant="light" tabIndex={open ? 0 : -1} className="mt-8">
             <MessageCircle size={18} aria-hidden="true" /> Falar pelo WhatsApp
           </Button>
         </nav>

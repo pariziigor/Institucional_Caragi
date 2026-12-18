@@ -4,6 +4,9 @@ import siteConfig from '../config/site.config';
 export const whatsappLink = (message = siteConfig.whatsappMessages.default) =>
   `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`;
 
+/** Caminho de um arquivo em public/media (respeita o base do GitHub Pages). */
+export const media = (file) => `${import.meta.env.BASE_URL}media/${file}`;
+
 /** Link para uma seção da página inicial (funciona em qualquer página e com o base do GitHub Pages). */
 export const anchor = (id) => `${import.meta.env.BASE_URL}#${id}`;
 

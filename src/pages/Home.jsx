@@ -1,50 +1,44 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, MessageCircle } from 'lucide-react';
 import Seo from '../components/Seo';
 import Button from '../components/Button';
 import Icon from '../components/Icon';
 import Reveal from '../components/Reveal';
+import Lightbox from '../components/Lightbox';
 import ContactForm from '../components/ContactForm';
-import { Lambda } from '../components/Logo';
 import siteConfig from '../config/site.config';
 import { anchor, whatsappLink } from '../lib/helpers';
 import { useCountUp, useInView } from '../lib/hooks';
-import { bts, diferenciais, galpaoData, galpaoFeatures, galpoes, gallery } from '../data/content';
+import { bts, diferenciais, galpaoData, galpaoFeatures, galpoes, gallery, photos, video } from '../data/content';
 
-const SLASH = 'polygon(26% 0, 100% 0, 100% 100%, 0 100%)'; // corte diagonal (Brandbook 3.12)
-const LAMBDA_PATH = 'M27 2H37L55 62H61V68H39V62H46L30.2 9.4L11.5 62H18V68H0V62H8Z';
 const pad = (n) => String(n).padStart(2, '0');
 
-const heroStats = [
+const stats = [
   { value: 2, label: 'Galpões para locação' },
-  { value: 1500, label: 'm² em cada galpão' },
+  { value: 1500, suffix: ' m²', label: 'Em cada galpão' },
+  { value: 10, suffix: ' m', label: 'Pé-direito na área produtiva' },
   { value: 16, label: 'Terrenos Built to Suit' },
 ];
 
-const marqueeItems = [
-  '1.500 m² por galpão', 'Pé-direito de 10 m', 'Elevador e doca', '16 vagas', 'Energia', '16 terrenos Built to Suit', 'Parque tecnológico',
-];
-
-/** Número que sobe até o valor quando entra na tela. */
-function Stat({ value, label }) {
+function Stat({ value, suffix = '', label }) {
   const [ref, inView] = useInView();
   const n = useCountUp(value, inView, 1800);
   return (
-    <div ref={ref}>
-      <p className="font-display text-5xl font-semibold leading-none text-sand md:text-6xl" aria-label={`${value.toLocaleString('pt-BR')} ${label}`}>
-        <span aria-hidden="true">{n.toLocaleString('pt-BR')}</span>
+    <div ref={ref} className="px-6 py-8 md:py-10">
+      <p className="text-4xl font-bold leading-none tracking-tight text-primary md:text-5xl" aria-label={`${value.toLocaleString('pt-BR')}${suffix} ${label}`}>
+        <span aria-hidden="true">{n.toLocaleString('pt-BR')}{suffix}</span>
       </p>
-      <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-accent-light">{label}</p>
+      <p className="mt-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
     </div>
   );
 }
 
-/** Lista de dados com fios finos, sem sombra (Brandbook 3.12). */
 function DataRows({ rows }) {
   return (
-    <dl className="border-t border-primary/20">
+    <dl className="border-t border-primary/15">
       {rows.map((r) => (
-        <div key={r.label} className="flex items-baseline justify-between gap-4 border-b border-primary/20 py-3 transition-colors duration-300 hover:bg-paper/50">
+        <div key={r.label} className="flex items-baseline justify-between gap-4 border-b border-primary/15 py-3 text-sm">
           <dt className="text-muted">{r.label}</dt>
           <dd className="text-right font-bold text-primary">{r.value}</dd>
         </div>
@@ -53,41 +47,43 @@ function DataRows({ rows }) {
   );
 }
 
-/** Espaço reservado para foto/planta, até haver material real. */
-function Placeholder({ title, note = 'Foto em breve', className = 'aspect-[4/3]', tag }) {
+/** Vídeo do hero: reproduz mudo em loop; com "reduzir movimento" fica só o pôster. */
+function HeroVideo() {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) ref.current?.pause();
+  }, []);
   return (
-    <div className={`relative flex w-full items-center justify-center overflow-hidden bg-paper ${className}`}>
-      <Lambda className="absolute -bottom-8 -right-6 h-4/5 w-auto text-primary/[0.07] transition-transform duration-700 ease-out group-hover:-translate-y-3 group-hover:scale-110" />
-      <div className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
-      <div className="relative px-4 text-center">
-        <p className="font-display text-2xl font-semibold text-primary">{title}</p>
-        <p className="mt-1 text-sm text-muted">{note}</p>
-      </div>
-      {tag && <span className="status-tag absolute left-0 top-0">{tag}</span>}
-    </div>
+    <video
+      ref={ref}
+      className="absolute inset-0 h-full w-full object-cover"
+      src={video.src}
+      poster={video.poster}
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-hidden="true"
+    />
   );
 }
 
 /** Composição de 1.500 m²: térreo de 900 m² e duas lajes de 300 m², com cota de pé-direito. */
 function Composicao() {
   const [ref, inView] = useInView({ threshold: 0.4 });
-  const grow = (d) => ({ transitionDelay: inView ? `${d}ms` : '0ms' });
+  const d = (ms) => ({ transitionDelay: inView ? `${ms}ms` : '0ms' });
   const block = `origin-bottom transition-transform duration-[900ms] ease-out ${inView ? 'scale-y-100' : 'scale-y-0'}`;
   return (
-    <figure ref={ref} className="mt-10" aria-label="Composição do galpão: térreo de 900 metros quadrados e duas lajes de 300 metros quadrados cada">
-      <div className="relative ml-10 flex h-64 flex-col justify-end">
-        <div className="flex h-[26%] w-1/3 flex-col">
-          <div className={`flex flex-1 items-center justify-center bg-accent text-xs font-bold uppercase tracking-wider text-white ${block}`} style={grow(500)}>Laje 2</div>
-        </div>
-        <div className="mt-px flex h-[26%] w-1/3 flex-col">
-          <div className={`flex flex-1 items-center justify-center bg-secondary text-xs font-bold uppercase tracking-wider text-sand ${block}`} style={grow(300)}>Laje 1</div>
-        </div>
-        <div className={`mt-px flex h-[44%] w-full items-center justify-center bg-primary text-sm font-bold uppercase tracking-wider text-sand ${block}`} style={grow(100)}>Térreo</div>
-        {/* Cota de pé-direito */}
-        <div className={`absolute -left-8 bottom-0 flex h-[44%] items-center transition-opacity duration-700 ${inView ? 'opacity-100' : 'opacity-0'}`} style={grow(1100)} aria-hidden="true">
-          <div className="relative h-full w-px bg-primary/60">
-            <span className="absolute -left-1 top-0 h-px w-3 bg-primary/60" />
-            <span className="absolute -left-1 bottom-0 h-px w-3 bg-primary/60" />
+    <figure ref={ref} aria-label="Composição do galpão: térreo de 900 metros quadrados e duas lajes de 300 metros quadrados cada">
+      <div className="relative ml-10 flex h-56 flex-col justify-end">
+        <div className={`flex h-[26%] w-1/3 items-center justify-center bg-secondary/70 text-[0.7rem] font-bold uppercase tracking-wider text-white ${block}`} style={d(500)}>Laje 2</div>
+        <div className={`mt-px flex h-[26%] w-1/3 items-center justify-center bg-secondary text-[0.7rem] font-bold uppercase tracking-wider text-white ${block}`} style={d(300)}>Laje 1</div>
+        <div className={`mt-px flex h-[44%] w-full items-center justify-center bg-primary text-xs font-bold uppercase tracking-wider text-white ${block}`} style={d(100)}>Térreo</div>
+        <div className={`absolute -left-8 bottom-0 flex h-[44%] items-center transition-opacity duration-700 ${inView ? 'opacity-100' : 'opacity-0'}`} style={d(1100)} aria-hidden="true">
+          <div className="relative h-full w-px bg-primary/50">
+            <span className="absolute -left-1 top-0 h-px w-3 bg-primary/50" />
+            <span className="absolute -left-1 bottom-0 h-px w-3 bg-primary/50" />
           </div>
           <span className="absolute -left-3 top-1/2 -translate-y-1/2 -rotate-90 whitespace-nowrap text-xs font-bold text-primary">10 m</span>
         </div>
@@ -105,13 +101,13 @@ function Composicao() {
 function LotsGrid() {
   const [ref, inView] = useInView({ threshold: 0.3 });
   return (
-    <ul ref={ref} className="grid grid-cols-4 gap-2" aria-label={`${bts.lots} terrenos disponíveis`}>
+    <ul ref={ref} className="grid grid-cols-8 gap-1.5" aria-label={`${bts.lots} terrenos disponíveis`}>
       {Array.from({ length: bts.lots }, (_, i) => (
         <li
           key={i}
-          style={{ transitionDelay: inView ? `${i * 70}ms` : '0ms' }}
-          className={`flex aspect-square cursor-default items-center justify-center border text-sm font-bold transition-all duration-500 hover:!bg-accent hover:!text-white ${
-            inView ? 'border-accent-light bg-accent-light text-primary' : 'border-sand/20 bg-transparent text-transparent'
+          style={{ transitionDelay: inView ? `${i * 60}ms` : '0ms' }}
+          className={`flex aspect-square cursor-default items-center justify-center border text-xs font-bold transition-all duration-500 hover:!bg-white ${
+            inView ? 'border-sand bg-sand text-primary' : 'border-sand/25 bg-transparent text-transparent'
           }`}
         >
           {pad(i + 1)}
@@ -121,33 +117,29 @@ function LotsGrid() {
   );
 }
 
-function Heading({ index, eyebrow, id, title, text, className = '' }) {
+function Heading({ eyebrow, id, title, text, className = '' }) {
   return (
     <Reveal className={className}>
-      <span className="eyebrow">{pad(index)} · {eyebrow}</span>
+      <span className="eyebrow">{eyebrow}</span>
       <h2 id={id} className="text-h2">{title}</h2>
-      {text && <p className="mt-4 text-lead text-muted [.on-dark_&]:text-sand/85">{text}</p>}
+      {text && <p className="mt-4 max-w-xl text-lead text-muted [.on-dark_&]:text-sand/80">{text}</p>}
     </Reveal>
   );
 }
 
-const difStyles = [
-  'lg:col-span-2 bg-primary text-sand on-dark',
-  'bg-white',
-  'bg-white',
-  'lg:col-span-2 bg-paper',
-  'lg:col-span-2 bg-white',
-  'bg-accent text-white on-dark',
-];
+/** Foto com revelação por máscara e zoom suave. */
+function Photo({ src, alt, className = '', children }) {
+  return (
+    <div className={`group relative overflow-hidden bg-paper ${className}`}>
+      <img src={src} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+      {children}
+    </div>
+  );
+}
 
 export default function Home() {
   const { hero } = siteConfig.copy;
-
-  const onMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-  };
+  const [lightbox, setLightbox] = useState(null);
 
   return (
     <>
@@ -156,163 +148,131 @@ export default function Home() {
         path="/"
       />
 
-      {/* 1. Hero */}
-      <section
-        onMouseMove={onMove}
-        className="on-dark relative flex min-h-[100svh] items-center overflow-hidden bg-primary pb-24 pt-32"
-        aria-labelledby="hero-title"
-      >
-        <div className="slide-in absolute inset-y-0 right-0 hidden w-[46%] bg-secondary lg:block" style={{ clipPath: SLASH }} aria-hidden="true" />
-        <div className="absolute inset-y-0 right-0 hidden w-[33%] overflow-hidden lg:block" aria-hidden="true">
-          <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="lambda" width="64" height="76" patternUnits="userSpaceOnUse">
-                <path transform="translate(14 14) scale(0.55)" fill="#F1EBE3" fillOpacity="0.07" d={LAMBDA_PATH} />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#lambda)" />
-          </svg>
-        </div>
-        {/* Luz que acompanha o cursor */}
-        <div
-          className="pointer-events-none absolute inset-0 hidden opacity-100 md:block"
-          style={{ background: 'radial-gradient(520px circle at var(--mx, 70%) var(--my, 30%), rgb(217 169 138 / 0.13), transparent 60%)' }}
-          aria-hidden="true"
-        />
-
-        <div className="container-page relative grid items-center gap-14 lg:grid-cols-[1.2fr_0.8fr]">
-          <div>
+      {/* 1. Hero: texto à esquerda, vídeo do empreendimento à direita */}
+      <section className="on-dark relative bg-dark" aria-labelledby="hero-title">
+        <div className="grid min-h-[100svh] lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="relative z-10 order-2 flex flex-col justify-center px-5 pb-16 pt-14 sm:px-8 lg:order-1 lg:pb-24 lg:pl-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pr-16 lg:pt-32">
             <span className="eyebrow fade-up" style={{ '--d': '100ms' }}>{siteConfig.region}</span>
-            <h1 id="hero-title" className="max-w-3xl text-display !text-[clamp(3rem,7.2vw,6rem)]">
+            <h1 id="hero-title" className="max-w-3xl text-display">
               <span className="mask"><span style={{ '--d': '200ms' }}>O espaço ideal</span></span>
-              <span className="mask"><span style={{ '--d': '320ms' }}>para sua empresa</span></span>
-              <span className="mask"><span className="italic text-accent-light" style={{ '--d': '440ms' }}>crescer.</span></span>
+              <span className="mask"><span style={{ '--d': '300ms' }}>para sua empresa</span></span>
+              <span className="mask"><span style={{ '--d': '400ms' }}>crescer.</span></span>
             </h1>
-            <p className="fade-up mt-8 max-w-xl text-lead text-sand/90" style={{ '--d': '700ms' }}>{hero.subtitle}</p>
-            <div className="fade-up mt-10 flex flex-wrap gap-3" style={{ '--d': '850ms' }}>
-              <Button href={anchor('contato')}>
+            <p className="fade-up mt-8 max-w-lg text-lead text-sand/85" style={{ '--d': '650ms' }}>{hero.subtitle}</p>
+            <div className="fade-up mt-10 flex flex-wrap gap-3" style={{ '--d': '800ms' }}>
+              <Button href={anchor('contato')} variant="light">
                 Conheça as oportunidades <ArrowRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
               <Button href={whatsappLink()} variant="outlineLight"><MessageCircle size={18} aria-hidden="true" /> WhatsApp</Button>
             </div>
           </div>
 
-          <div className="fade-up float-slow hidden lg:block" style={{ '--d': '600ms' }}>
-            <div className="relative border border-sand/25 bg-dark/40 p-8 backdrop-blur-md">
-              <span className="status-tag absolute -top-3 left-8">Locação</span>
-              <div className="space-y-7">
-                {heroStats.map((s) => <Stat key={s.label} {...s} />)}
-              </div>
-              <p className="mt-7 border-t border-sand/20 pt-4 text-sm text-sand/75">Dentro de um parque tecnológico.</p>
-            </div>
+          <div className="slide-in relative order-1 min-h-[62svh] bg-primary lg:order-2 lg:min-h-0" style={{ '--d': '150ms' }}>
+            <HeroVideo />
+            <div className="absolute inset-0 bg-gradient-to-b from-dark/70 via-transparent to-dark/40 lg:bg-gradient-to-r lg:from-dark/50 lg:via-transparent lg:to-transparent" aria-hidden="true" />
           </div>
         </div>
-
-        <a href={anchor('galpoes')} className="fade-up absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-3 text-[0.65rem] font-bold uppercase tracking-[0.2em] text-sand/70 hover:text-sand md:flex" style={{ '--d': '1300ms' }} aria-label="Rolar para os galpões">
-          Role
-          <span className="h-10 w-px overflow-hidden bg-sand/20"><span className="scroll-cue block h-full w-full bg-accent-light" /></span>
-        </a>
       </section>
 
-      {/* Faixa de dados em movimento */}
-      <div className="marquee overflow-hidden bg-accent py-4 text-white" aria-hidden="true">
-        <div className="marquee-track flex w-max">
-          {[0, 1].map((k) => (
-            <ul key={k} className="flex shrink-0 items-center">
-              {marqueeItems.map((t) => (
-                <li key={t + k} className="flex items-center whitespace-nowrap text-sm font-bold uppercase tracking-[0.16em]">
-                  <span className="px-8">{t}</span>
-                  <Lambda className="h-3.5 w-auto opacity-70" />
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
+      {/* Números */}
+      <section className="border-b border-primary/10 bg-white" aria-label="O empreendimento em números">
+        <ul className="container-page grid grid-cols-2 lg:grid-cols-4">
+          {stats.map((s) => <li key={s.label} className="border-b border-r border-primary/10 even:border-r-0 lg:border-b-0 lg:even:border-r lg:last:border-r-0"><Stat {...s} /></li>)}
+        </ul>
+      </section>
 
       {/* 2. Galpões para locação */}
       <section id="galpoes" className="section" aria-labelledby="galpoes-title">
-        <div className="container-page grid items-start gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="lg:sticky lg:top-28">
-            <Heading
-              index={1}
-              eyebrow="Locação"
-              id="galpoes-title"
-              title="Galpões disponíveis para locação"
-              text="Dois galpões de 1.500 m² cada, com área produtiva, escritórios e infraestrutura no mesmo prédio."
-            />
-            <Composicao />
-          </div>
-
-          <div>
-            <ul className="grid gap-8 sm:grid-cols-2">
-              {galpoes.map((g, i) => (
-                <Reveal as="li" key={g.name} delay={i * 100}>
-                  <article className="group h-full border border-primary/15 bg-white transition duration-500 hover:-translate-y-1.5 hover:border-accent">
-                    <Placeholder title={g.name} note="Fotos e plantas em breve" tag={g.status} />
-                    <div className="p-6">
-                      <h3 className="text-h3">{g.name}</h3>
-                      <div className="mt-4"><DataRows rows={galpaoData} /></div>
-                      <Button href={whatsappLink(siteConfig.whatsappMessages.galpoes)} variant="secondary" className="mt-6 w-full">
-                        Solicitar informações <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-                      </Button>
-                    </div>
-                  </article>
-                </Reveal>
-              ))}
-            </ul>
-
-            <ul className="mt-10 grid gap-px border border-primary/15 bg-primary/15 sm:grid-cols-2">
-              {galpaoFeatures.map((f, i) => (
-                <Reveal as="li" key={f.title} delay={(i % 2) * 80} className="group relative flex gap-4 overflow-hidden bg-sand p-6">
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-primary text-sand transition-colors duration-300 group-hover:bg-accent"><Icon name={f.icon} size={22} /></span>
-                  <div>
-                    <h3 className="text-xl">{f.title}</h3>
-                    <p className="mt-1 text-sm text-muted">{f.text}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </ul>
-
-            <Reveal className="mt-8 border border-dashed border-primary/30 bg-paper/50 p-6">
-              <p className="font-display text-2xl font-semibold text-primary">Plantas e informações técnicas</p>
-              <p className="mt-1 text-muted">Material técnico organizado por galpão em breve. Solicite o que precisar pelo formulário.</p>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Built to Suit */}
-      <section id="built-to-suit" className="on-dark section relative overflow-hidden bg-primary" aria-labelledby="bts-title">
-        <Lambda className="pointer-events-none absolute -right-16 -top-10 h-[70%] w-auto text-sand/[0.04]" />
-        <div className="container-page relative grid items-center gap-14 lg:grid-cols-2 lg:gap-24">
-          <div>
-            <Heading index={2} eyebrow="Built to Suit" id="bts-title" title={bts.title} text={bts.text} />
-            <Reveal delay={100} className="mt-10 max-w-md">
-              <LotsGrid />
-              <p className="mt-4 flex items-baseline gap-3">
-                <span className="font-display text-6xl font-semibold leading-none text-accent-light">{bts.lots}</span>
-                <span className="text-sm font-bold uppercase tracking-[0.16em] text-sand/80">terrenos disponíveis</span>
+        <div className="container-page">
+          <div className="mb-14 grid items-end gap-6 lg:grid-cols-2">
+            <Heading eyebrow="Locação" id="galpoes-title" title="Galpões disponíveis para locação" />
+            <Reveal delay={100}>
+              <p className="max-w-lg text-lead text-muted lg:ml-auto">
+                Dois galpões de 1.500 m² cada, com área produtiva, escritórios e infraestrutura no mesmo prédio.
               </p>
             </Reveal>
           </div>
 
-          <div>
+          <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <Reveal>
-              <p className="border-l-2 border-accent-light pl-6 font-display text-2xl italic leading-snug text-sand md:text-[1.75rem]">{bts.concept}</p>
+              <Photo src={photos.fachada1} alt="Fachada dos galpões em concreto aparente sob céu azul" className="aspect-[4/5]">
+                <span className="status-tag absolute left-0 top-0">Locação</span>
+              </Photo>
             </Reveal>
-            <ol className="relative mt-12 space-y-8 border-l border-sand/20 pl-8">
+            <div>
+              <Composicao />
+              <ul className="mt-12 grid gap-x-8 gap-y-7 sm:grid-cols-2">
+                {galpaoFeatures.map((f, i) => (
+                  <Reveal as="li" key={f.title} delay={(i % 2) * 80} className="group flex gap-4 border-t border-primary/15 pt-5">
+                    <span className="mt-0.5 text-primary transition-transform duration-300 group-hover:-translate-y-0.5"><Icon name={f.icon} size={24} /></span>
+                    <div>
+                      <h3 className="text-base">{f.title}</h3>
+                      <p className="mt-1 text-sm text-muted">{f.text}</p>
+                    </div>
+                  </Reveal>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <ul className="mt-20 grid gap-8 md:grid-cols-2">
+            {galpoes.map((g, i) => (
+              <Reveal as="li" key={g.name} delay={i * 100}>
+                <article className="group h-full border border-primary/15 bg-white transition duration-500 hover:border-primary">
+                  <Photo src={g.image} alt={g.alt} className="aspect-[16/10]">
+                    <span className="status-tag absolute left-0 top-0">{g.status}</span>
+                  </Photo>
+                  <div className="p-7">
+                    <h3 className="text-h3">{g.name}</h3>
+                    <div className="mt-4"><DataRows rows={galpaoData} /></div>
+                    <Button href={whatsappLink(siteConfig.whatsappMessages.galpoes)} variant="secondary" className="mt-6 w-full">
+                      Solicitar informações <ArrowUpRight size={16} aria-hidden="true" />
+                    </Button>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </ul>
+
+          <Reveal className="mt-8 border border-dashed border-primary/25 p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <p className="font-bold text-primary">Plantas e informações técnicas</p>
+              <p className="mt-1 text-sm text-muted">Material técnico por galpão em breve. Solicite o que precisar pelo formulário.</p>
+            </div>
+            <Button href={anchor('contato')} variant="secondary" className="mt-4 sm:mt-0">Solicitar material</Button>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 3. Built to Suit */}
+      <section id="built-to-suit" className="on-dark section bg-dark" aria-labelledby="bts-title">
+        <div className="container-page grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+          <Reveal>
+            <Photo src={photos.letreiro2} alt="Fachada com a identificação Caragi Empreendimentos" className="aspect-[4/5] lg:aspect-[3/4]">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-dark/85 to-transparent p-6 pt-24">
+                <p className="text-5xl font-bold leading-none text-white">{bts.lots}</p>
+                <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-sand/85">terrenos disponíveis</p>
+              </div>
+            </Photo>
+          </Reveal>
+
+          <div>
+            <Heading eyebrow="Built to Suit" id="bts-title" title={bts.title} text={bts.text} />
+            <Reveal delay={80}>
+              <p className="mt-8 border-l-2 border-sand/60 pl-5 text-lg font-medium leading-relaxed text-sand">{bts.concept}</p>
+            </Reveal>
+            <Reveal delay={120} className="mt-10 max-w-md"><LotsGrid /></Reveal>
+            <ol className="mt-12 grid gap-px bg-sand/15 sm:grid-cols-3">
               {bts.steps.map((s, i) => (
-                <Reveal as="li" key={s.title} delay={i * 120} className="relative">
-                  <span className="absolute -left-[2.9rem] top-0 flex h-8 w-8 items-center justify-center bg-accent text-sm font-bold text-white" aria-hidden="true">{i + 1}</span>
-                  <h3 className="text-2xl">{s.title}</h3>
-                  <p className="mt-1.5 text-sand/80">{s.text}</p>
+                <Reveal as="li" key={s.title} delay={i * 100} className="bg-dark p-5 sm:first:pl-0 sm:last:pr-0">
+                  <span className="text-sm font-bold text-accent-light">{pad(i + 1)}</span>
+                  <h3 className="mt-3 text-base">{s.title}</h3>
+                  <p className="mt-2 text-sm text-sand/75">{s.text}</p>
                 </Reveal>
               ))}
             </ol>
-            <Reveal delay={200}>
-              <Button href={whatsappLink(siteConfig.whatsappMessages.bts)} className="mt-12">
+            <Reveal delay={150}>
+              <Button href={whatsappLink(siteConfig.whatsappMessages.bts)} variant="light" className="mt-10">
                 <MessageCircle size={18} aria-hidden="true" /> Conversar sobre um projeto
               </Button>
             </Reveal>
@@ -323,14 +283,15 @@ export default function Home() {
       {/* 4. Diferenciais */}
       <section id="diferenciais" className="section" aria-labelledby="dif-title">
         <div className="container-page">
-          <Heading index={3} eyebrow="Diferenciais do empreendimento" id="dif-title" title="Um endereço pensado para a operação crescer" className="mb-12 max-w-3xl" />
-          <ul className="grid gap-4 lg:grid-cols-3">
+          <Heading eyebrow="Diferenciais do empreendimento" id="dif-title" title="Um endereço pensado para a operação crescer" className="mb-14 max-w-2xl" />
+          <ul className="grid border-l border-t border-primary/15 sm:grid-cols-2 lg:grid-cols-3">
             {diferenciais.map((d, i) => (
-              <Reveal as="li" key={d.title} delay={(i % 3) * 90} className={`group relative overflow-hidden border border-primary/10 p-8 transition duration-500 hover:-translate-y-1 ${difStyles[i]}`}>
-                <span className="absolute right-6 top-5 font-display text-5xl opacity-[0.12]" aria-hidden="true">{pad(i + 1)}</span>
-                <span className={`flex h-12 w-12 items-center justify-center transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${i === 5 ? 'bg-sand text-accent' : i === 0 ? 'bg-accent text-white' : 'bg-primary text-sand'}`}><Icon name={d.icon} /></span>
-                <h3 className={`mt-8 text-h3 ${i === 0 || i === 5 ? '!text-inherit' : ''}`}>{d.title}</h3>
-                <p className={`mt-2 max-w-sm ${i === 0 ? 'text-sand/80' : i === 5 ? 'text-white/90' : 'text-muted'}`}>{d.text}</p>
+              <Reveal as="li" key={d.title} delay={(i % 3) * 80} className="group relative border-b border-r border-primary/15 p-8 transition-colors duration-500 hover:bg-white md:p-10">
+                <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-500 group-hover:scale-x-100" aria-hidden="true" />
+                <span className="text-xs font-bold tracking-[0.16em] text-muted">{pad(i + 1)}</span>
+                <span className="mt-6 flex h-12 w-12 items-center justify-center border border-primary/25 text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-white"><Icon name={d.icon} size={22} /></span>
+                <h3 className="mt-6 text-h3">{d.title}</h3>
+                <p className="mt-2 text-muted">{d.text}</p>
               </Reveal>
             ))}
           </ul>
@@ -340,52 +301,40 @@ export default function Home() {
       {/* 5. Galeria */}
       <section id="galeria" className="section bg-paper/60" aria-labelledby="galeria-title">
         <div className="container-page">
-          <Heading
-            index={4}
-            eyebrow="Galeria"
-            id="galeria-title"
-            title="Imagens dos galpões e da infraestrutura"
-            text="As fotos reais serão publicadas aqui, junto com o tour virtual 360°."
-            className="mb-12 max-w-3xl"
-          />
-          <ul className="grid auto-rows-[13rem] gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {gallery.map((g, i) => {
-              const span = ['lg:col-span-2 lg:row-span-2', '', '', 'lg:col-span-2', '', ''][i];
-              return (
-                <Reveal as="li" key={g.title} delay={(i % 4) * 70} className={`group overflow-hidden ${span}`}>
-                  {g.src ? (
-                    <figure className="relative h-full">
-                      <img src={g.src} alt={g.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-dark/80 to-transparent p-4 text-sm text-sand">{g.title}</figcaption>
-                    </figure>
-                  ) : (
-                    <Placeholder title={g.title} className="h-full" />
-                  )}
-                </Reveal>
-              );
-            })}
-            <Reveal as="li" delay={200} className="on-dark relative flex items-center gap-6 overflow-hidden bg-primary p-7 sm:col-span-2">
-              <svg viewBox="0 0 100 100" className="spin-slow h-24 w-24 shrink-0 text-accent-light" aria-hidden="true">
-                <ellipse cx="50" cy="50" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                <ellipse cx="50" cy="50" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="1.5" transform="rotate(60 50 50)" />
-                <ellipse cx="50" cy="50" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="1.5" transform="rotate(120 50 50)" />
-              </svg>
-              <div>
-                <span className="status-tag">Em breve</span>
-                <h3 className="mt-3 text-h3">Tour virtual 360°</h3>
-                <p className="mt-1 text-sand/80">Visite os galpões sem sair da sua empresa.</p>
-              </div>
-            </Reveal>
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+            <Heading eyebrow="Galeria" id="galeria-title" title="O empreendimento por dentro e por fora" text="Clique em uma foto para ampliar." />
+          </div>
+          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {gallery.map((g, i) => (
+              <Reveal as="li" key={g.title} delay={(i % 4) * 70}>
+                <button type="button" onClick={() => setLightbox(i)} className="group relative block w-full overflow-hidden text-left" aria-label={`Ampliar foto: ${g.title}`}>
+                  <img src={g.src} alt={g.alt} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105" />
+                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-dark/80 to-transparent p-4 pt-12 text-sm font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+                    {g.title} <ArrowUpRight size={18} aria-hidden="true" />
+                  </span>
+                </button>
+              </Reveal>
+            ))}
           </ul>
+          <Reveal className="on-dark mt-3 flex items-center gap-6 bg-primary p-7">
+            <svg viewBox="0 0 100 100" className="spin-slow h-16 w-16 shrink-0 text-sand" aria-hidden="true">
+              {[0, 60, 120].map((r) => <ellipse key={r} cx="50" cy="50" rx="46" ry="18" fill="none" stroke="currentColor" strokeWidth="2" transform={`rotate(${r} 50 50)`} />)}
+            </svg>
+            <div>
+              <span className="status-tag !bg-white !text-primary">Em breve</span>
+              <h3 className="mt-2 text-h3">Tour virtual 360°</h3>
+              <p className="mt-1 text-sm text-sand/80">Visite os galpões sem sair da sua empresa.</p>
+            </div>
+          </Reveal>
         </div>
       </section>
+      <Lightbox images={gallery.map((g) => ({ src: g.src, alt: g.alt }))} index={lightbox} onChange={setLightbox} />
 
       {/* 6. Formulário de interesse */}
       <section id="contato" className="section" aria-labelledby="contato-title">
         <div className="container-page grid items-start gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
           <div className="lg:sticky lg:top-28">
             <Heading
-              index={5}
               eyebrow="Contato"
               id="contato-title"
               title="Conheça as oportunidades"
@@ -394,12 +343,13 @@ export default function Home() {
             <Reveal delay={100}>
               <ul className="mt-8 space-y-3">
                 {['Galpão pronto para locação', 'Terreno para projeto Built to Suit'].map((t) => (
-                  <li key={t} className="flex gap-3 text-ink"><Check size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />{t}</li>
+                  <li key={t} className="flex gap-3 text-ink"><Check size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />{t}</li>
                 ))}
               </ul>
+              <Photo src={photos.letreiro3} alt="Fachada com a identificação Caragi Empreendimentos" className="mt-10 hidden aspect-[16/10] lg:block" />
               <p className="mt-8 text-sm text-muted">
                 Seus dados são usados apenas para retorno deste contato. Saiba mais na{' '}
-                <Link to="/politica-de-privacidade" className="font-bold text-accent underline">Política de Privacidade</Link>.
+                <Link to="/politica-de-privacidade" className="font-bold text-primary underline">Política de Privacidade</Link>.
               </p>
             </Reveal>
           </div>

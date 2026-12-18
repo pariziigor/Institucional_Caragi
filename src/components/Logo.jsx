@@ -22,7 +22,7 @@ export default function Logo({ className = '', variant = 'negative' }) {
       aria-label="Caragi"
       className={`inline-flex select-none flex-col text-[2.1rem] leading-none ${color} ${className}`}
     >
-      <span aria-hidden="true" className="flex items-baseline font-display font-semibold tracking-[0.02em]">
+      <span aria-hidden="true" className="flex items-baseline font-logo font-semibold tracking-[0.02em]">
         <span>C</span>
         <Lambda className="mx-[0.01em] h-[0.64em] w-auto" />
         <span>R</span>

@@ -29,7 +29,7 @@ export default function CookieBanner() {
         .
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" onClick={() => choose('aceito')} className="rounded-lg bg-accent px-5 py-2.5 text-sm font-bold text-white hover:bg-secondary">
+        <button type="button" onClick={() => choose('aceito')} className="rounded-lg bg-sand px-5 py-2.5 text-sm font-bold text-primary hover:bg-white">
           Aceitar
         </button>
         <button type="button" onClick={() => choose('recusado')} className="rounded-lg border border-sand/50 px-5 py-2.5 text-sm font-bold hover:bg-sand hover:text-primary">
